@@ -86,11 +86,16 @@ export class TasksService {
         const data = {
             title: dto.title,
             completed: false,
-            description: dto.description
+            description: dto.description,
+            user: {
+                connect: {
+                    id: dto.userId
+                }
+            }
         }
 
         const newTask = await this.prisma.task.create({
-            data
+            data,
         });
 
         return newTask;

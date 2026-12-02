@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { QueryUserDto } from './dto/query-user.dto.js';
+import { CreateUserWithTaskDto } from './dto/create-user-with-task.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -75,6 +76,24 @@ export class UsersService {
 
         return newUser;
     };
+
+    async createUserWithTask(dto: CreateUserWithTaskDto) {
+        const newUser = await this.prisma.user.create({
+            data: {
+                name: dto.name,
+                email: dto.email,
+                tasks: {
+                    create: {
+                        title: dto.title,
+                        description: dto.description
+                    }
+                }
+            },
+            include: {
+                tasks: true
+            }
+        })
+    }
 
     async update(id: number, dto: UpdateUserDto) {
         await this.findById(id);

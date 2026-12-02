@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from "class-validator"
+import { Type } from "class-transformer"
+import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min, MinLength } from "class-validator"
 
 export class CreateTaskDto {
     @IsString()
@@ -11,4 +12,10 @@ export class CreateTaskDto {
     @IsString()
     @MaxLength(366)
     description?: string
+
+    @IsOptional()
+    @Type(() => Number)
+    @IsInt()
+    @Min(1)
+    userId?: number
 }
