@@ -92,7 +92,8 @@ export class UsersService {
             include: {
                 tasks: true
             }
-        })
+        });
+        return newUser;
     }
 
     async update(id: number, dto: UpdateUserDto) {
@@ -117,8 +118,7 @@ export class UsersService {
         });
 
         return {
-            message: `${id} user deleted successfully`
+            message: `User's Id:${id} deleted successfully`
         }
     }
-
 }
