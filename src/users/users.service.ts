@@ -33,6 +33,17 @@ export class UsersService {
         const [data, total] = await Promise.all([
             this.prisma.user.findMany({
                 where,
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    tasks: {
+                        select: {
+                            title: true,
+                            completed: true
+                        }
+                    }
+                },
                 orderBy,
                 skip,
                 take: limit
@@ -55,7 +66,17 @@ export class UsersService {
 
     async findById(id: number) {
         const user = await this.prisma.user.findUnique({
-            where: { id }
+            where: { id },
+            select: {
+                name: true,
+                email: true,
+                tasks: {
+                    select: {
+                        title: true,
+                        completed: true
+                    }
+                }
+            },
         });
 
         if (!user) {
@@ -89,8 +110,15 @@ export class UsersService {
                     }
                 }
             },
-            include: {
-                tasks: true
+            select: {
+                name: true,
+                email: true,
+                tasks: {
+                    select: {
+                        title: true,
+                        completed: true
+                    }
+                }
             }
         });
         return newUser;
@@ -104,6 +132,16 @@ export class UsersService {
             data: {
                 ...(dto.name && { name: dto.name }),
                 ...(dto.email && { email: dto.email }),
+            },
+            select: {
+                name: true,
+                email: true,
+                tasks: {
+                    select: {
+                        title: true,
+                        completed: true
+                    }
+                }
             }
         });
 
