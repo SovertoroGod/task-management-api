@@ -30,6 +30,16 @@ export class TasksController {
         return this.taskService.createWithUser(dto)
     }
 
+    @Patch(":id/assign/:userId")
+    assignTaskToUser(@Param("id", ParseIntPipe) id: number, @Param("userId", ParseIntPipe) userId: number) {
+        return this.taskService.assignToExistingUser(id, userId);
+    }
+
+    @Patch(":id/retrieve/:userId")
+    retrieveTaskFromUser(@Param("id", ParseIntPipe) id: number, @Param("userId", ParseIntPipe) userId: number) {
+        return this.taskService.retrieveTask(id, userId);
+    }
+
     @Patch(":id")
     updateTask(@Param("id", ParseIntPipe) id: number, @Body() updateTaskDto: UpdateTaskDto) {
         return this.taskService.update(id, updateTaskDto);

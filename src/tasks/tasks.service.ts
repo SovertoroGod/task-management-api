@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
@@ -140,6 +140,54 @@ export class TasksService {
         return newTask;
     }
 
+    async assignToExistingUser(id: number, userId: number) {
+        const existTask = await this.prisma.task.findUnique({ where: { id } });
+        if (existTask?.userId) {
+            throw new BadRequestException("Current task is already assigned!")
+        }
+        const task = await this.prisma.task.update({
+            where: {
+                id
+            },
+            data: {
+                user: {
+                    connect: {
+                        id: userId
+                    }
+                }
+            },
+            include: {
+                user: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true
+                    }
+                }
+            }
+        });
+
+        return task;
+    }
+
+    async retrieveTask(id: number, userId: number) {
+        const task = await this.prisma.task.update({
+            where: {
+                id,
+                userId
+            },
+            data: {
+                user: {
+                    disconnect: {
+                        id: userId
+                    }
+                }
+            }
+        });
+
+        return task;
+    }
+
     async update(id: number, dto: UpdateTaskDto) {
         const task = await this.findById(id);
 
@@ -161,8 +209,9 @@ export class TasksService {
         });
 
         return newTask;
-
     }
+
+
 
     async delete(id: number) {
         await this.findById(id);
