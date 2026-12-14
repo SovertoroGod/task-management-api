@@ -12,10 +12,4 @@ export class CreateTaskDto {
     @IsString()
     @MaxLength(366)
     description?: string
-
-    @IsOptional()
-    @Type(() => Number)
-    @IsInt()
-    @Min(1)
-    userId?: number
 }

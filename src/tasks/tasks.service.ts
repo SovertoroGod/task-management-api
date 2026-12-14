@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { GetAllTaskDto } from './dto/getAll-task.dto.js';
+import { CreateTaskWithUser } from './dto/create-task-with-user.dto.js';
 
 @Injectable()
 export class TasksService {
@@ -48,6 +49,14 @@ export class TasksService {
         const [tasks, total] = await Promise.all([
             this.prisma.task.findMany({
                 where,
+                include: {
+                    user: {
+                        select: {
+                            name: true,
+                            email: true,
+                        }
+                    }
+                },
                 orderBy,
                 skip,
                 take: limit
@@ -72,6 +81,14 @@ export class TasksService {
         const task = await this.prisma.task.findUnique({
             where: {
                 id
+            },
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        email: true,
+                    }
+                }
             }
         });
 
@@ -86,16 +103,38 @@ export class TasksService {
         const data = {
             title: dto.title,
             completed: false,
+            description: dto.description
+        }
+
+        const newTask = await this.prisma.task.create({
+            data
+        });
+
+        return newTask;
+    }
+
+    async createWithUser(dto: CreateTaskWithUser) {
+        const data = {
+            title: dto.title,
+            completed: true,
             description: dto.description,
             user: {
                 connect: {
                     id: dto.userId
                 }
             }
-        }
+        };
 
         const newTask = await this.prisma.task.create({
             data,
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        email: true
+                    }
+                }
+            }
         });
 
         return newTask;
@@ -110,6 +149,14 @@ export class TasksService {
                 title: dto.title ? dto.title : task.title,
                 description: dto.description ? dto.description : task.description,
                 completed: dto.completed !== undefined ? dto.completed : task.completed
+            },
+            include: {
+                user: {
+                    select: {
+                        name: true,
+                        email: true,
+                    }
+                }
             }
         });
 
