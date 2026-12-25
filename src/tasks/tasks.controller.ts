@@ -30,6 +30,11 @@ export class TasksController {
         return this.taskService.createWithUser(dto)
     }
 
+    @Post('/create-many-for-user/:userId')
+    createMultiTaskForUser(@Param("userId", ParseIntPipe) userId: number, @Body() dto: CreateTaskDto[]) {
+        return this.taskService.createMultipleForUser(userId, dto);
+    }
+
     @Patch(":id/assign/:userId")
     assignTaskToUser(@Param("id", ParseIntPipe) id: number, @Param("userId", ParseIntPipe) userId: number) {
         return this.taskService.assignToExistingUser(id, userId);

@@ -140,6 +140,52 @@ export class TasksService {
         return newTask;
     }
 
+    async createMultipleForUser(userId: number, dto: CreateTaskDto[]) {
+
+        const result = await this.prisma.$transaction(async (tx) => {
+            const user = await tx.user.findUnique({
+                where: {
+                    id: userId
+                }
+            });
+
+            if (!user) {
+                throw new NotFoundException(`user with ${userId} not found`);
+            }
+
+            const tasks = await Promise.all(
+                dto.map((item) =>
+                    tx.task.create({
+                        data: {
+                            title: item.title,
+                            description: item.description,
+                            user: {
+                                connect: {
+                                    id: userId
+                                }
+                            }
+                        }
+                    })
+                )
+            );
+
+            //  nested data create like user:{connect:{..}} are not support in createManyAndReturn and createMany methods. so use scalar foreign key directly e.g: userId.
+            // const tasks = await tx.task.createManyAndReturn({
+            //     data: dto.map((item) => ({
+            //         title: item.title,
+            //         description: item.description,
+            //         userId
+            //     }))
+            // });
+
+            return {
+                tasks
+            }
+        });
+
+        return result;
+    }
+
     async assignToExistingUser(id: number, userId: number) {
         const existTask = await this.prisma.task.findUnique({ where: { id } });
         if (existTask?.userId) {
